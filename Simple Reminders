@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(ReminderApp());
+
+class ReminderApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Simple Reminders',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ReminderHomePage(),
+    );
+  }
+}
+
+class Reminder {
+  String title;
+  DateTime date;
+
+  Reminder({required this.title, required this.date});
+}
+
+class ReminderHomePage extends StatefulWidget {
+  @override
+  _ReminderHomePageState createState() => _ReminderHomePageState();
+}
+
+class _ReminderHomePageState extends State<ReminderHomePage> {
+  List<Reminder> reminders = [];
+
+  final TextEditingController _textController = TextEditingController();
+
+  void _addReminder(String title) {
+    final newReminder = Reminder(
+      title: title,
+      date: DateTime.now(),
+    );
+    setState(() {
+      reminders.add(newReminder);
+    });
+  }
+
+  void _showAddReminderDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('New Reminder'),
+          content: TextField(
+            controller: _textController,
+            decoration: InputDecoration(hintText: 'Enter reminder title'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                if (_textController.text.isNotEmpty) {
+                  _addReminder(_textController.text);
+                }
+                _textController.clear();
+                Navigator.of(context).pop();
+              },
+              child: Text('Add'),
+            ),
+            TextButton(
+              onPressed: () {
+                _textController.clear();
+                Navigator.of(context).pop();
+              },
+              child: Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Reminders'),
+      ),
+      body: ListView.builder(
+        itemCount: reminders.length,
+        itemBuilder: (context, index) {
+          final reminder = reminders[index];
+          return ListTile(
+            leading: Icon(Icons.event_note),
+            title: Text(reminder.title),
+            subtitle: Text('Created at: ${reminder.date.toLocal()}'),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddReminderDialog,
+        child: Icon(Icons.add),
+        tooltip: 'Add Reminder',
+      ),
+    );
+  }
+}
